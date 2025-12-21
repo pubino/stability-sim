@@ -1,6 +1,6 @@
 # Orbital Stability Simulator
 
-A Java-based simulation by Prof. Robert Vanderbei (Princeton University) for analyzing the stability of periodic N-body gravitational orbits. This tool computes the monodromy matrix (Floquet multipliers) to determine orbital stability.
+A Java-based simulation by Prof. Robert Vanderbei, Princeton University, for analyzing the stability of periodic N-body gravitational orbits. This tool computes the monodromy matrix (Floquet multipliers) to determine orbital stability.
 
 ## Overview
 
