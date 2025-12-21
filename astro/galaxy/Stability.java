@@ -6,7 +6,7 @@ import java.applet.*;
 // import java.awt.image.*;
 // import java.util.*;
 // import java.io.*;
-// import java.net.*;
+import java.net.URI;
 // import java.text.*;
 import javax.swing.*;
 
@@ -39,7 +39,15 @@ public class Stability extends JApplet implements ActionListener, WindowListener
 	final double G=1;
 
         public static void main(String[] args) {
-                new AppletFrame(new Stability(), 1000, 1000);
+                // Enable macOS screen menu bar
+                System.setProperty("apple.laf.useScreenMenuBar", "true");
+                System.setProperty("apple.awt.application.name", "Stability Simulator");
+
+                Stability stability = new Stability();
+                AppletFrame frame = new AppletFrame(stability, 1000, 1000);
+
+                // Create macOS menu bar
+                stability.setupMenuBar(frame);
         }
 
 	public void init()
@@ -59,6 +67,9 @@ public class Stability extends JApplet implements ActionListener, WindowListener
 	    START   = new JButton("Start");
 	    PAUSEPLAY = new JButton("Pause");
 	    APPLY = new JButton("Apply");
+	    START.setEnabled(false);
+	    PAUSEPLAY.setEnabled(false);
+	    APPLY.setEnabled(false);
 	    SELECTION = new JComboBox();
 	    SELECTION.addItem("--Select One--");
 	    //SELECTION.addItem("L1-L5 M/m=2");
@@ -159,47 +170,53 @@ public class Stability extends JApplet implements ActionListener, WindowListener
 	}
 
 	public void itemStateChanged(ItemEvent e) {
-	  if (e.getItem().equals("L1-L5 M/m=2")) {dt=1.0e-6; n=7; N.enable();} else 
-	  if (e.getItem().equals("LagrangeN")) {dt=0.001; n=100; N.enable();} else 
-	  if (e.getItem().equals("Lagrange2")) {dt=0.001; n=2; N.disable();} else 
-	  if (e.getItem().equals("Lagrange3")) {dt=0.001; n=3; N.disable();} else 
-	  if (e.getItem().equals("Lagrange20")) {dt=0.001; n=20; N.disable();} else 
-	  if (e.getItem().equals("FigureEight3")) {dt=0.001; n=3; N.disable();} else 
-	  if (e.getItem().equals("FigureEight5")) {dt=0.0001; n=5; N.disable();} else 
-	  if (e.getItem().equals("FigureEight21")) {dt=0.0001; n=21; N.disable();} else 
-	  if (e.getItem().equals("Trefoil5")) {dt=0.0001; n=5; N.disable();} else 
-	  if (e.getItem().equals("Braid4")) {dt=0.0001; n=4; N.disable();} else 
-	  if (e.getItem().equals("LagrangeNa")) {dt=0.001; n=100; N.enable();} else 
-	  if (e.getItem().equals("Trefoil4")) {dt=0.001; n=4; N.disable();} else 
-	  if (e.getItem().equals("FoldedTriLoop4")) {dt=0.001; n=4; N.disable();} else 
-	  if (e.getItem().equals("BorderCollie3")) {dt=0.001; n=3; N.disable();} else 
-	  if (e.getItem().equals("OrthQuasiEllipse4")) {dt=0.0001; n=4; N.disable();} else 
-	  if (e.getItem().equals("PlateSaucer4")) {dt=0.0001; n=4; N.disable();} else 
-	  if (e.getItem().equals("Rosette4")) {dt=0.0005; n=4; N.disable();} else 
-	  if (e.getItem().equals("Hill15")) {dt=0.0005; n=3; N.disable();} else 
-	  if (e.getItem().equals("Hill3_2")) {dt=0.0005; warp=50; n=3; N.disable();} else 
-	  if (e.getItem().equals("Hill3_3")) {dt=0.0005; warp=50; n=3; N.disable();} else 
-	  if (e.getItem().equals("Hill3_0.5")) {dt=0.0005; warp=50; n=3; N.disable();} else 
-	  if (e.getItem().equals("DoubleDouble5")) {dt=0.0005; n=4; N.disable();} else 
-	  if (e.getItem().equals("DoubleDouble10")) {dt=0.0005; n=4; N.disable();} else 
-	  if (e.getItem().equals("DoubleDouble20")) {dt=0.0005; n=4; N.disable();} else 
-	  if (e.getItem().equals("BorderCollie4")) {dt=0.0005; n=4; N.disable();} else 
-	  if (e.getItem().equals("Lagrange3a")) {dt=0.0005; n=3; N.disable();} else 
-	  if (e.getItem().equals("Test")) {dt=0.0005; n=2; N.disable();} else 
-	  if (e.getItem().equals("Test1")) {dt=0.0005; n=4; N.disable();} else 
-	  if (e.getItem().equals("Test2")) {dt=0.0005; n=4; N.disable();} else 
-	  if (e.getItem().equals("BorderCollie3_2")) {dt=0.0005; n=3; N.disable();} else 
-	  if (e.getItem().equals("BorderCollie3_0.5")) {dt=0.0005; n=3; N.disable();} else 
-	  if (e.getItem().equals("BorderCollie3_0.1")) {dt=0.0005; n=3; N.disable();} else 
-	  if (e.getItem().equals("BorderCollie3_10")) {dt=0.0005; n=3; N.disable();} else 
-	  if (e.getItem().equals("BorderCollie3_1.2")) {dt=0.0005; n=3; N.disable();} else 
-	  if (e.getItem().equals("BorderCollie3_1.3")) {dt=0.0005; n=3; N.disable();} else 
-	  if (e.getItem().equals("BorderCollie3_alluneq")) {dt=0.0005; n=3; N.disable();} else 
-	  if (e.getItem().equals("BorderCollie3_alluneq2")) {dt=0.0005; n=3; N.disable();} else 
-	  if (e.getItem().equals("FigureEight4")) {dt=0.0005; n=4; N.disable();} else 
-	  if (e.getItem().equals("L1-L5 M/m=40")) {dt=1.0e-5; n=7; N.enable();}else 
+	  if (e.getItem().equals("L1-L5 M/m=2")) {dt=1.0e-6; n=7; N.enable();} else
+	  if (e.getItem().equals("LagrangeN")) {dt=0.001; n=100; N.enable();} else
+	  if (e.getItem().equals("Lagrange2")) {dt=0.001; n=2; N.disable();} else
+	  if (e.getItem().equals("Lagrange3")) {dt=0.001; n=3; N.disable();} else
+	  if (e.getItem().equals("Lagrange20")) {dt=0.001; n=20; N.disable();} else
+	  if (e.getItem().equals("FigureEight3")) {dt=0.001; n=3; N.disable();} else
+	  if (e.getItem().equals("FigureEight5")) {dt=0.0001; n=5; N.disable();} else
+	  if (e.getItem().equals("FigureEight21")) {dt=0.0001; n=21; N.disable();} else
+	  if (e.getItem().equals("Trefoil5")) {dt=0.0001; n=5; N.disable();} else
+	  if (e.getItem().equals("Braid4")) {dt=0.0001; n=4; N.disable();} else
+	  if (e.getItem().equals("LagrangeNa")) {dt=0.001; n=100; N.enable();} else
+	  if (e.getItem().equals("Trefoil4")) {dt=0.001; n=4; N.disable();} else
+	  if (e.getItem().equals("FoldedTriLoop4")) {dt=0.001; n=4; N.disable();} else
+	  if (e.getItem().equals("BorderCollie3")) {dt=0.001; n=3; N.disable();} else
+	  if (e.getItem().equals("OrthQuasiEllipse4")) {dt=0.0001; n=4; N.disable();} else
+	  if (e.getItem().equals("PlateSaucer4")) {dt=0.0001; n=4; N.disable();} else
+	  if (e.getItem().equals("Rosette4")) {dt=0.0005; n=4; N.disable();} else
+	  if (e.getItem().equals("Hill15")) {dt=0.0005; n=3; N.disable();} else
+	  if (e.getItem().equals("Hill3_2")) {dt=0.0005; warp=50; n=3; N.disable();} else
+	  if (e.getItem().equals("Hill3_3")) {dt=0.0005; warp=50; n=3; N.disable();} else
+	  if (e.getItem().equals("Hill3_0.5")) {dt=0.0005; warp=50; n=3; N.disable();} else
+	  if (e.getItem().equals("DoubleDouble5")) {dt=0.0005; n=4; N.disable();} else
+	  if (e.getItem().equals("DoubleDouble10")) {dt=0.0005; n=4; N.disable();} else
+	  if (e.getItem().equals("DoubleDouble20")) {dt=0.0005; n=4; N.disable();} else
+	  if (e.getItem().equals("BorderCollie4")) {dt=0.0005; n=4; N.disable();} else
+	  if (e.getItem().equals("Lagrange3a")) {dt=0.0005; n=3; N.disable();} else
+	  if (e.getItem().equals("Test")) {dt=0.0005; n=2; N.disable();} else
+	  if (e.getItem().equals("Test1")) {dt=0.0005; n=4; N.disable();} else
+	  if (e.getItem().equals("Test2")) {dt=0.0005; n=4; N.disable();} else
+	  if (e.getItem().equals("BorderCollie3_2")) {dt=0.0005; n=3; N.disable();} else
+	  if (e.getItem().equals("BorderCollie3_0.5")) {dt=0.0005; n=3; N.disable();} else
+	  if (e.getItem().equals("BorderCollie3_0.1")) {dt=0.0005; n=3; N.disable();} else
+	  if (e.getItem().equals("BorderCollie3_10")) {dt=0.0005; n=3; N.disable();} else
+	  if (e.getItem().equals("BorderCollie3_1.2")) {dt=0.0005; n=3; N.disable();} else
+	  if (e.getItem().equals("BorderCollie3_1.3")) {dt=0.0005; n=3; N.disable();} else
+	  if (e.getItem().equals("BorderCollie3_alluneq")) {dt=0.0005; n=3; N.disable();} else
+	  if (e.getItem().equals("BorderCollie3_alluneq2")) {dt=0.0005; n=3; N.disable();} else
+	  if (e.getItem().equals("FigureEight4")) {dt=0.0005; n=4; N.disable();} else
+	  if (e.getItem().equals("L1-L5 M/m=40")) {dt=1.0e-5; n=7; N.enable();}else
 	  {}
 	  DT.setText(""+dt); N.setText(""+n);
+	  // Enable buttons when a valid instance is selected
+	  if (!e.getItem().equals("--Select One--")) {
+	      START.setEnabled(true);
+	      PAUSEPLAY.setEnabled(true);
+	      APPLY.setEnabled(true);
+	  }
 	}
 
         public void actionPerformed(ActionEvent e)
@@ -331,4 +348,34 @@ public class Stability extends JApplet implements ActionListener, WindowListener
 	public void windowDeiconified(WindowEvent e) { gc.timer.start(); }
 	public void windowActivated(WindowEvent e) { }
 	public void windowDeactivated(WindowEvent e) { }
+
+	public void setupMenuBar(Frame frame) {
+		MenuBar menuBar = new MenuBar();
+
+		// Controls menu
+		Menu controlsMenu = new Menu("Controls");
+		MenuItem startItem = new MenuItem("Start", new MenuShortcut(KeyEvent.VK_R));
+		MenuItem pauseItem = new MenuItem("Pause", new MenuShortcut(KeyEvent.VK_P));
+		startItem.addActionListener(e -> START.doClick());
+		pauseItem.addActionListener(e -> PAUSEPLAY.doClick());
+		controlsMenu.add(startItem);
+		controlsMenu.add(pauseItem);
+
+		// Help menu
+		Menu helpMenu = new Menu("Help");
+		MenuItem homePageItem = new MenuItem("Prof. Vanderbei's Home Page");
+		homePageItem.addActionListener(e -> {
+			try {
+				Desktop.getDesktop().browse(new URI("https://vanderbei.princeton.edu"));
+			} catch (Exception ex) {
+				ex.printStackTrace();
+			}
+		});
+		helpMenu.add(homePageItem);
+
+		menuBar.add(controlsMenu);
+		menuBar.add(helpMenu);
+
+		frame.setMenuBar(menuBar);
+	}
 }
