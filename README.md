@@ -1,5 +1,42 @@
 # Orbital Stability Simulator
 
+[Run in your browser](https://pubino.github.io/stability-sim/).
+
+The port uses the original Fourier coefficients and forward Euler update of
+the equal-mass variational equations over one 2π period. The default of 50,000
+steps comes from the Java Warp field. The sample count controls the step size
+as in the Java calculation. The page shows the monodromy matrix, its
+numerical Floquet multipliers, and a full-precision matrix download. The
+multipliers depend on the discretization and the supplied Fourier data.
+
+The Java menu contains 21 entries with complete Fourier paths. The nine
+BorderCollie3 entries and Test2 lack complete paths and appear disabled.
+The running Java calculation uses the same Euler update for every integrator
+label. The browser presents that calculation directly.
+
+The Python model runs in a Pyodide worker. The container suite checks the
+port against the original Java app and exercises the browser controls.
+
+### Browser development
+
+```sh
+docker-compose up --build preview
+# Open http://localhost:8000
+docker-compose run --build --rm js-check
+docker-compose run --build --rm test
+```
+
+For a local test with JDK 25, uv and Node installed:
+
+```sh
+uv sync --locked --python 3.13.12
+uv run python scripts/build_site.py
+uv run playwright install --only-shell chromium
+uv run python -m unittest discover -s tests -v
+npm ci
+npm run check
+```
+
 Part of [Prof. Robert Vanderbei's Java Applications](https://pubino.github.io/vanderbei-apps#stability-sim).
 
 A Java-based simulation by Prof. Robert Vanderbei, Princeton University, for analyzing the stability of periodic N-body gravitational orbits. This tool computes the monodromy matrix (Floquet multipliers) to determine orbital stability.

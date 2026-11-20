@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Orbital Stability</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow"><a href="https://pubino.github.io/vanderbei-apps/#stability-sim">Vanderbei’s applications</a> · Princeton University</p>
+      <h1>Orbital Stability</h1>
+      <p class="intro">Follow an original periodic orbit and calculate how small changes in position and velocity evolve over one period.</p>
+    </header>
+    <section class="panel" aria-labelledby="orbit-title">
+      <h2 id="orbit-title">Periodic orbit</h2>
+      <div class="viewer">
+        <div>
+          <canvas id="plot" width="640" height="640" role="img" aria-label="Fourier paths and the bodies at the selected phase"></canvas>
+          <div class="field phase">
+            <label for="phase">Orbit phase</label> <output id="phase-value" for="phase">0%</output>
+            <input id="phase" type="range" min="0" max="0" value="0" disabled>
+          </div>
+        </div>
+        <form id="settings">
+          <fieldset id="inputs" disabled>
+            <legend>Calculation</legend>
+            <label class="field" for="preset">Orbit</label>
+            <select id="preset"></select>
+            <label class="field steps">Steps per orbit
+              <input id="samples" type="number" min="100" max="100000" value="50000" step="1" required>
+            </label>
+            <button id="calculate">Calculate</button>
+          </fieldset>
+          <p id="status" class="hint" role="status">Loading Python…</p>
+          <p id="error" role="alert" hidden></p>
+          <button id="retry" class="secondary" type="button" hidden>Reload</button>
+          <dl class="facts">
+            <div><dt>Step size</dt><dd id="time-step">—</dd></div>
+            <div><dt>Largest multiplier modulus</dt><dd id="modulus">—</dd></div>
+          </dl>
+        </form>
+      </div>
+    </section>
+    <section id="results" class="panel" aria-labelledby="matrix-title" hidden>
+      <h2 id="matrix-title">Monodromy matrix</h2>
+      <p class="hint">The matrix maps an initial position and velocity perturbation to its value after one period. Its eigenvalues are the Floquet multipliers.</p>
+      <div id="matrix-scroll" class="table-scroll" tabindex="0" role="region" aria-label="Monodromy matrix">
+        <table id="matrix" aria-label="Monodromy matrix"></table>
+      </div>
+      <button id="download" type="button" class="secondary">Download matrix CSV</button>
+      <details>
+        <summary>Floquet multipliers</summary>
+        <div class="table-scroll">
+          <table id="multipliers">
+            <thead><tr><th scope="col">Real</th><th scope="col">Imaginary</th><th scope="col">Modulus</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+    <footer>
+      <p>Based on Robert Vanderbei’s original Java application. Python runs in your browser via
+        <a href="https://pyodide.org/">Pyodide</a>. <a href="https://github.com/pubino/stability-sim">Source on GitHub</a>.</p>
+    </footer>
+  </main>
+</body>
+</html>
